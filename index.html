@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f32">
+  <meta name="description" content="سفره‌چین؛ تجربه سه‌بعدی چیدن سفره افطار ایرانی">
+  <title>سفره‌چین | Sofrehchin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="سفره‌چین">
+        <span class="brand-mark">س</span>
+        <span><strong>سفره‌چین</strong><small>SOFREHCHIN</small></span>
+      </a>
+      <div class="topbar-note"><span class="status-dot"></span> سفره‌ات را خودت بچین</div>
+      <button class="sound-toggle" id="resetView" type="button">بازنشانی نما ↺</button>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow">یک تجربه گرم و ایرانی</p>
+        <h1>برای افطار، <em>سفره‌ای به سلیقه خودت</em></h1>
+        <p class="intro-copy">غروب را تماشا کن، خوراکی‌ها را انتخاب کن و سفره سه‌بعدی خودت را بچین.</p>
+      </div>
+      <div class="sunset-chip"><span>☼</span><div><small>زمان افطار</small><strong id="iftarTime">در حال محاسبه…</strong></div></div>
+    </section>
+
+    <section class="workspace">
+      <div class="scene-card">
+        <div class="scene-head">
+          <div><span class="live-pill">نمای زنده سه‌بعدی</span><h2>سفره تو</h2></div>
+          <div class="scene-hint">برای چرخاندن، بکش · برای بزرگ‌نمایی، اسکرول کن</div>
+        </div>
+        <div class="scene-wrap" id="sceneWrap">
+          <div class="scene-loading" id="sceneLoading">در حال آماده‌سازی سفره…</div>
+          <canvas id="sceneCanvas" aria-label="نمای سه‌بعدی سفره افطار"></canvas>
+          <div class="scene-caption"><span>غروب آرام</span><span id="sceneGuestLabel">۲ نفر</span></div>
+        </div>
+        <div class="scene-controls">
+          <label for="sunSlider"><span>طلوع تا غروب</span><strong id="sunLabel">غروب</strong></label>
+          <input id="sunSlider" type="range" min="0" max="100" value="82">
+          <div class="range-ends"><span>روز</span><span>شب</span></div>
+        </div>
+      </div>
+
+      <aside class="control-card">
+        <div class="panel-title"><div><p class="eyebrow">میزبان تویی</p><h2>تنظیم سفره</h2></div><span class="plate-icon">✳</span></div>
+        <label class="field-label" for="guestCount">تعداد مهمان‌ها</label>
+        <div class="guest-stepper">
+          <button type="button" id="guestMinus" aria-label="کم کردن مهمان">−</button>
+          <strong id="guestCount">۲</strong>
+          <button type="button" id="guestPlus" aria-label="زیاد کردن مهمان">+</button>
+        </div>
+        <div class="menu-heading"><div><h3>منوی افطار</h3><span>برای سفره‌ات انتخاب کن</span></div><span id="selectedCount">۰ انتخاب</span></div>
+        <div class="food-list" id="foodList"></div>
+        <div class="order-summary">
+          <div><span>جمع سفارش</span><strong id="totalPrice">۰ تومان</strong></div>
+          <button class="order-button" id="orderButton" type="button">ثبت سفارش در واتساپ <span>←</span></button>
+          <p>این نسخه نمایشی است؛ سفارش نهایی پس از اتصال شماره فروشگاه فعال می‌شود.</p>
+        </div>
+      </aside>
+    </section>
+    <footer><span>سفره‌چین · ساخته‌شده با Three.js</span><span>یک پروژه متن‌باز برای تجربه‌ای خوش‌مزه‌تر</span></footer>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
