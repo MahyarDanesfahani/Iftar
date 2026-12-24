@@ -1,52 +1,143 @@
 import * as THREE from "three";
 
-// مدل‌های ساده و رویه‌ای غذا؛ در مرحله بعد جزئیات واقع‌گرایانه‌تر اضافه می‌کنیم.
-const mat = (color, roughness = 0.72) => new THREE.MeshStandardMaterial({ color, roughness });
-function plate(color = 0xf0e5cf) {
+const material = (color, roughness = 0.72, metalness = 0) =>
+    new THREE.MeshStandardMaterial({ color, roughness, metalness });
+
+function addMesh(group, geometry, mat, position, rotation = [0, 0, 0], scale = [1, 1, 1]) {
+  const mesh = new THREE.Mesh(geometry, mat);
+  mesh.position.set(...position);
+  mesh.rotation.set(...rotation);
+  mesh.scale.set(...scale);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+  return mesh;
+}
+
+function createPlate() {
   const group = new THREE.Group();
-  const dish = new THREE.Mesh(new THREE.CylinderGeometry(.63, .57, .07, 48), mat(color, .28));
-  dish.position.y = .05; dish.castShadow = true; dish.receiveShadow = true; group.add(dish);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(.56, .025, 8, 48), mat(0xc5b18c, .35));
-  rim.rotation.x = Math.PI / 2; rim.position.y = .09; group.add(rim);
+  addMesh(group, new THREE.CylinderGeometry(.66, .59, .075, 56), material(0xf0e7d6, .26), [0, .055, 0]);
+  addMesh(group, new THREE.TorusGeometry(.59, .022, 8, 56), material(0xc3a36c, .3, .25), [0, .096, 0], [Math.PI / 2, 0, 0]);
+  addMesh(group, new THREE.CylinderGeometry(.48, .47, .012, 48), material(0xf8f0df, .35), [0, .101, 0]);
   return group;
 }
-function makeRice(color = 0xf3e7c7) {
-  const group = new THREE.Group();
-  const riceMat = mat(color);
-  for (let i = 0; i < 95; i++) {
-    const grain = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 5), riceMat);
-    grain.scale.set(.55, .35, 1.5);
-    grain.position.set((Math.random() - .5) * .78, .16 + Math.random() * .12, (Math.random() - .5) * .72);
-    grain.rotation.y = Math.random() * Math.PI; group.add(grain);
+
+function rice(group, color = 0xf2e5c4, count = 145) {
+  const grainMat = material(color, .9);
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = Math.sqrt(Math.random()) * .43;
+    addMesh(group, new THREE.SphereGeometry(.034, 7, 5), grainMat,
+        [Math.cos(angle) * radius, .16 + Math.random() * .11, Math.sin(angle) * radius],
+        [Math.random() * .5, angle, Math.random() * .5], [.55, .35, 1.65]);
   }
-  return group;
 }
+
+function herbs(group, count = 28, color = 0x54743b) {
+  const green = material(color, .9);
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .39;
+    addMesh(group, new THREE.SphereGeometry(.045, 7, 5), green,
+        [Math.cos(a) * r, .23, Math.sin(a) * r], [0, a, .4], [.7, .25, 1.5]);
+  }
+}
+
+function makeZereshk() {
+  const g = createPlate();
+  rice(g);
+  const chickenMat = material(0xa95731);
+  addMesh(g, new THREE.SphereGeometry(.25, 20, 14), chickenMat, [.15, .29, .08], [0, 0, -.2], [1.25, .62, .83]);
+  addMesh(g, new THREE.SphereGeometry(.15, 16, 12), material(0xd08b4c), [-.22, .25, -.1], [0, 0, .2], [1.3, .6, .8]);
+  const berry = material(0x9b263c, .5);
+  for (let i = 0; i < 38; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .38;
+    addMesh(g, new THREE.SphereGeometry(.022, 7, 6), berry,
+        [Math.cos(a) * r, .29 + Math.random() * .025, Math.sin(a) * r]);
+  }
+  return g;
+}
+
+function makeStew(color, herbColor) {
+  const g = new THREE.Group();
+  addMesh(g, new THREE.CylinderGeometry(.49, .4, .24, 48), material(0xe9dfca, .24), [0, .17, 0]);
+  addMesh(g, new THREE.CylinderGeometry(.435, .435, .035, 48), material(color, .35), [0, .31, 0]);
+  herbs(g, 26, herbColor);
+  const beans = material(0xb7a06b);
+  for (let i = 0; i < 13; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .34;
+    addMesh(g, new THREE.SphereGeometry(.045, 9, 7), beans, [Math.cos(a) * r, .35, Math.sin(a) * r], [0, 0, .2], [1.3, .65, .8]);
+  }
+  return g;
+}
+
+function makeKebab() {
+  const g = createPlate();
+  const meat = material(0x965034, .88);
+  for (let i = 0; i < 3; i++) {
+    const skewer = addMesh(g, new THREE.CapsuleGeometry(.085, .68, 5, 10), meat,
+        [0, .22, (i - 1) * .22], [0, 0, Math.PI / 2], [1, .72, 1]);
+    skewer.rotation.z = Math.PI / 2;
+  }
+  addMesh(g, new THREE.SphereGeometry(.13, 16, 10), material(0xc64f35), [-.34, .2, .34], [0, 0, 0], [1.2, .65, 1]);
+  addMesh(g, new THREE.SphereGeometry(.12, 16, 10), material(0x6b8a43), [.34, .18, -.32], [0, 0, 0], [1.2, .35, .8]);
+  return g;
+}
+
+function makeDates() {
+  const g = createPlate();
+  const dateMat = material(0x4c291d, .45);
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI * 2 / 8;
+    addMesh(g, new THREE.SphereGeometry(.13, 14, 10), dateMat,
+        [Math.cos(a) * .29, .2, Math.sin(a) * .29], [0, a, .2], [1.35, .75, .72]);
+  }
+  for (let i = 0; i < 4; i++) addMesh(g, new THREE.SphereGeometry(.065, 10, 8), material(0xd4b27a), [(i - 1.5) * .13, .18, 0], [0, 0, .3], [1.2, .6, .8]);
+  return g;
+}
+
+function makeSalad() {
+  const g = createPlate();
+  const colors = [0x6f9c4a, 0xd64f3d, 0xe6c85b, 0x91ad58];
+  for (let i = 0; i < 34; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .42;
+    addMesh(g, new THREE.SphereGeometry(.07, 9, 7), material(colors[i % colors.length]),
+        [Math.cos(a) * r, .18 + Math.random() * .03, Math.sin(a) * r],
+        [Math.random(), a, Math.random()], [1.15, .65, .8]);
+  }
+  return g;
+}
+
+function makeTea() {
+  const g = new THREE.Group();
+  addMesh(g, new THREE.CylinderGeometry(.2, .16, .29, 32), material(0xf4ead8, .2), [0, .2, 0]);
+  addMesh(g, new THREE.CylinderGeometry(.165, .165, .012, 32), material(0x8e431e, .25), [0, .35, 0]);
+  addMesh(g, new THREE.TorusGeometry(.105, .027, 9, 24), material(0xf4ead8, .2), [.19, .23, 0], [0, Math.PI / 2, 0]);
+  addMesh(g, new THREE.CylinderGeometry(.25, .25, .035, 40), material(0xd6c6a9, .3), [0, .045, 0]);
+  return g;
+}
+
+function makeSweets() {
+  const g = createPlate();
+  const syrup = material(0xd69a3c, .3);
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * .19;
+    addMesh(g, new THREE.TorusGeometry(.105, .05, 10, 24), syrup, [x, .2, (i % 2) * .12], [Math.PI / 2, 0, 0], [1, 1, .8]);
+  }
+  return g;
+}
+
 export function createFoodModel(food) {
-  const group = plate();
-  const color = food.color ?? 0xb77a43;
-  if (food.id === "zereshk") {
-    const rice = makeRice(); group.add(rice);
-    const chicken = new THREE.Mesh(new THREE.SphereGeometry(.24, 18, 12), mat(0xb96b3d));
-    chicken.scale.set(1.25, .6, .8); chicken.position.set(.13, .29, .08); group.add(chicken);
-    for (let i=0;i<24;i++){const berry=new THREE.Mesh(new THREE.SphereGeometry(.025,6,6),mat(0x9b2738));berry.position.set((Math.random()-.5)*.55,.29,(Math.random()-.5)*.5);group.add(berry);}
-  } else if (food.id === "ghormeh" || food.id === "ash") {
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.47,.37,.22,40),mat(0xe9ddc7,.3)); bowl.position.y=.17;group.add(bowl);
-    const soup = new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.035,40),mat(color));soup.position.y=.29;group.add(soup);
-    for(let i=0;i<18;i++){const bit=new THREE.Mesh(new THREE.SphereGeometry(.035,7,6),mat(food.id==="ash"?0xd4c18b:0x526d3e));bit.position.set((Math.random()-.5)*.65,.32,(Math.random()-.5)*.65);group.add(bit);}
-  } else if (food.id === "kebab") {
-    for(let i=0;i<3;i++){const sk=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.65,4,8),mat(color));sk.rotation.z=Math.PI/2;sk.rotation.y=.18;sk.position.set(0,.22,(i-1)*.23);group.add(sk);}
-    const tomato=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),mat(0xc54d32));tomato.position.set(-.35,.2,.3);group.add(tomato);
-  } else if (food.id === "dates") {
-    for(let i=0;i<7;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.13,12,9),mat(0x57301e));d.scale.set(1,.7,.7);d.position.set(Math.cos(i)*.27,.2,Math.sin(i)*.27);group.add(d);}
-  } else if (food.id === "salad") {
-    for(let i=0;i<25;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),mat([0x6c9d46,0xd84d39,0x6c9d46,0xf0d45c][i%4]));b.position.set((Math.random()-.5)*.7,.18,(Math.random()-.5)*.7);group.add(b);}
-  } else if (food.id === "tea") {
-    const cup=new THREE.Mesh(new THREE.CylinderGeometry(.18,.15,.25,24),mat(0xf4e8d0,.25));cup.position.y=.2;group.add(cup);
-    const liquid=new THREE.Mesh(new THREE.CircleGeometry(.15,24),mat(0x9b4d21));liquid.rotation.x=-Math.PI/2;liquid.position.y=.33;group.add(liquid);
-    const handle=new THREE.Mesh(new THREE.TorusGeometry(.11,.025,8,18),mat(0xf4e8d0));handle.position.set(.18,.22,0);group.add(handle);
-  } else {
-    for(let i=0;i<5;i++){const sweet=new THREE.Mesh(new THREE.TorusGeometry(.15,.055,8,20),mat(color));sweet.position.set((i-2)*.19,.18,0);group.add(sweet);}
+  let model;
+  switch (food.id) {
+    case "zereshk": model = makeZereshk(); break;
+    case "ghormeh": model = makeStew(0x536d3c, 0x355a32); break;
+    case "ash": model = makeStew(0x9b7545, 0x5c773b); break;
+    case "kebab": model = makeKebab(); break;
+    case "dates": model = makeDates(); break;
+    case "salad": model = makeSalad(); break;
+    case "tea": model = makeTea(); break;
+    default: model = makeSweets();
   }
-  group.userData.foodId = food.id;
-  return group;
+  model.userData.foodId = food.id;
+  return model;
 }
